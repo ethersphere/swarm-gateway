@@ -55,6 +55,12 @@ const UNFORWARDED_REQUEST_HEADERS = new Set([
   'expect',
   'content-length',
   'content-encoding',
+  // The gateway answers CORS itself; Bee rejects cross-site writes from origins it does not allow.
+  'origin',
+  'sec-fetch-site',
+  'sec-fetch-mode',
+  'sec-fetch-dest',
+  'sec-fetch-user',
 ])
 const UNFORWARDED_RESPONSE_HEADERS = new Set([
   'content-length',

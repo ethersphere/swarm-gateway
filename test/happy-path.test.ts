@@ -349,6 +349,27 @@ describe('uploads', () => {
     await request(port, 'POST', '/bytes', { host: 'client.example' }, 'x')
     assert.notEqual(lastBeeRequest().headers.host, 'client.example')
   })
+
+  it('does not forward browser origin headers', async () => {
+    const response = await request(
+      port,
+      'POST',
+      '/bytes',
+      {
+        origin: 'https://dapp.example',
+        'sec-fetch-site': 'cross-site',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-dest': 'empty',
+      },
+      'x',
+    )
+    assert.equal(response.status, 201)
+    assert.equal(response.headers['access-control-allow-origin'], '*')
+    const { headers } = lastBeeRequest()
+    assert.equal(headers.origin, undefined)
+    assert.equal(headers['sec-fetch-site'], undefined)
+    assert.equal(headers['sec-fetch-dest'], undefined)
+  })
 })
 
 describe('upload size limit', () => {
